@@ -64,7 +64,6 @@ services:
       DB_HOST: db
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      SERVER_VERSION: ${VERSION:-stable}
       <<: *rmbl_app_features
     depends_on:
       db:
