@@ -126,7 +126,15 @@ The server stores encrypted files (avatars, attachments) in any S3-compatible bu
 ```bash
 cd ~/rumbleserver
 ./prod.sh                   # stable
-VERSION=1.0.0 ./prod.sh     # specific version
+VERSION=1.0.0 ./prod.sh     # specific version / rollback
+```
+
+After a successful `./prod.sh` (compose up finished and `rumbleserver_web`, `rumbleserver_worker`, `rumbleserver_push_worker`, plus any other compose `rumbleserver*` containers, are running), unused local `ghcr.io/.../rumbleserver` images are removed, then `docker image prune -f` drops leftover untagged images (old postgres/redis/coturn layers). Images still used by any container are kept. Volumes, tagged images of other projects, and build cache are not touched. Rollback (`VERSION=x.y.z ./prod.sh`) pulls the needed image from the registry again.
+
+Skip cleanup:
+
+```bash
+SKIP_IMAGE_PRUNE=1 ./prod.sh
 ```
 
 Update deploy scripts (without application source):
@@ -272,7 +280,15 @@ curl -fsSL .../installer.sh | sudo RUMBLE_DIR=/opt/rumble bash
 ```bash
 cd ~/rumbleserver
 ./prod.sh                   # stable
-VERSION=1.0.0 ./prod.sh     # конкретная версия
+VERSION=1.0.0 ./prod.sh     # конкретная версия / откат
+```
+
+После успешного `./prod.sh` (compose up без ошибок и контейнеры `rumbleserver_web`, `rumbleserver_worker`, `rumbleserver_push_worker` плюс остальные `rumbleserver*` из compose в состоянии running) удаляются неиспользуемые локальные образы `ghcr.io/.../rumbleserver`, затем `docker image prune -f` снимает оставшиеся untagged-образы (старые слои postgres/redis/coturn). Образы, которые ещё использует любой контейнер, не трогаются. Volumes, tagged-образы других проектов и build cache не удаляются. Откат (`VERSION=x.y.z ./prod.sh`) снова скачивает нужный образ из registry.
+
+Отключить очистку:
+
+```bash
+SKIP_IMAGE_PRUNE=1 ./prod.sh
 ```
 
 Обновить deploy-скрипты (без исходников приложения):
